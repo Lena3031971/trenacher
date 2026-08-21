@@ -1,0 +1,1354 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Экзамен по физике — Подготовка студентов 1 курса</title>
+<style>
+  :root{
+    --bg:#e6f2ff;
+    --bg-card:#ffffff;
+    --primary:#0d47a1;
+    --primary-dark:#08306b;
+    --accent:#1565c0;
+    --accent-light:#bbdefb;
+    --text:#12203c;
+    --text-muted:#5b6b85;
+    --success:#2e7d32;
+    --success-bg:#e8f5e9;
+    --danger:#c62828;
+    --danger-bg:#fdecea;
+    --warn:#ef6c00;
+    --warn-bg:#fff3e0;
+    --radius:14px;
+    --radius-sm:8px;
+    --shadow:0 4px 18px rgba(13,71,161,0.12);
+    --shadow-lg:0 10px 34px rgba(13,71,161,0.18);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:linear-gradient(180deg,var(--bg) 0%,#f4f9ff 100%);
+    color:var(--text);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:1100px;margin:0 auto;padding:20px 16px 60px;}
+  header.top{
+    display:flex;align-items:center;gap:14px;
+    padding:18px 22px;background:var(--primary);
+    color:#fff;border-radius:var(--radius);
+    box-shadow:var(--shadow);margin-bottom:22px;
+  }
+  header.top .logo{
+    width:46px;height:46px;border-radius:50%;
+    background:#fff;color:var(--primary);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;font-weight:700;flex-shrink:0;
+  }
+  header.top h1{margin:0;font-size:19px;font-weight:600;}
+  header.top p{margin:2px 0 0;font-size:12.5px;color:var(--accent-light);}
+
+  .screen{display:none;animation:fadeIn .35s ease;}
+  .screen.active{display:block;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+  .card{
+    background:var(--bg-card);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:26px 28px;margin-bottom:20px;
+  }
+  .card h2{margin-top:0;color:var(--primary-dark);font-size:20px;}
+  .card h3{color:var(--primary-dark);font-size:16px;}
+
+  label{display:block;font-size:13.5px;font-weight:600;color:var(--primary-dark);margin:14px 0 6px;}
+  input[type=text], select, input[type=number]{
+    width:100%;padding:11px 13px;border:2px solid var(--accent-light);
+    border-radius:var(--radius-sm);font-size:14.5px;background:#fbfdff;
+    color:var(--text);transition:.2s border-color, .2s box-shadow;
+  }
+  input[type=text]:focus, select:focus, input[type=number]:focus{
+    outline:none;border-color:var(--primary);box-shadow:0 0 0 3px rgba(13,71,161,.14);
+  }
+  .field-error{color:var(--danger);font-size:12.5px;margin-top:4px;display:none;}
+  .field-error.show{display:block;}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    background:var(--primary);color:#fff;border:none;
+    padding:12px 22px;border-radius:var(--radius-sm);
+    font-size:14.5px;font-weight:600;cursor:pointer;
+    transition:.2s background,.2s transform,.2s box-shadow;
+    box-shadow:0 3px 10px rgba(13,71,161,.25);
+  }
+  .btn:hover{background:var(--accent);transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn:disabled{background:#9fb3cc;cursor:not-allowed;transform:none;box-shadow:none;}
+  .btn.secondary{background:#fff;color:var(--primary);border:2px solid var(--accent-light);box-shadow:none;}
+  .btn.secondary:hover{background:var(--accent-light);}
+  .btn.danger{background:var(--danger);}
+  .btn.danger:hover{background:#a11f1f;}
+  .btn.small{padding:8px 14px;font-size:13px;}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px;}
+
+  .notice{padding:14px 16px;border-radius:var(--radius-sm);font-size:13.5px;margin-top:16px;display:flex;gap:10px;align-items:flex-start;}
+  .notice.warn{background:var(--warn-bg);color:#8a4a00;border:1px solid #ffcc80;}
+  .notice.danger{background:var(--danger-bg);color:var(--danger);border:1px solid #f5b5b0;}
+  .notice.success{background:var(--success-bg);color:var(--success);border:1px solid #a8d5ab;}
+  .notice.info{background:#e3f2fd;color:var(--primary-dark);border:1px solid var(--accent-light);}
+
+  .attempts-history{margin-top:10px;font-size:13px;}
+  .attempts-history table{width:100%;border-collapse:collapse;margin-top:8px;}
+  .attempts-history td,.attempts-history th{padding:6px 8px;border-bottom:1px solid #eef3fa;text-align:left;}
+
+  /* Instructions screen */
+  .rules-list{margin:10px 0;padding-left:20px;line-height:1.75;font-size:14px;color:var(--text);}
+  .variant-badge{
+    display:inline-block;background:var(--primary);color:#fff;
+    padding:6px 16px;border-radius:20px;font-weight:700;font-size:14px;margin-bottom:6px;
+  }
+
+  /* Test screen */
+  .test-header{
+    display:flex;justify-content:space-between;align-items:center;
+    background:var(--primary-dark);color:#fff;padding:14px 20px;
+    border-radius:var(--radius);margin-bottom:16px;flex-wrap:wrap;gap:10px;
+    box-shadow:var(--shadow);
+  }
+  .test-header .user-mini{font-size:12.5px;color:var(--accent-light);}
+  .test-header .user-mini b{color:#fff;}
+  .timer-box{
+    background:rgba(255,255,255,.14);padding:8px 16px;border-radius:10px;
+    font-size:19px;font-weight:700;letter-spacing:1px;font-variant-numeric:tabular-nums;
+  }
+  .timer-box.low{background:var(--danger);animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+
+  .progress-wrap{background:rgba(255,255,255,.2);border-radius:8px;height:8px;width:180px;overflow:hidden;}
+  .progress-bar{background:#fff;height:100%;width:0%;transition:width .3s;}
+
+  .test-body{display:grid;grid-template-columns:200px 1fr;gap:18px;align-items:start;}
+  @media (max-width:760px){.test-body{grid-template-columns:1fr;} .nav-grid{order:2;} .question-panel{order:1;}}
+
+  .nav-grid{
+    background:var(--bg-card);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);
+    position:sticky;top:12px;
+  }
+  .nav-grid h4{margin:0 0 10px;font-size:12.5px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.4px;}
+  .nav-grid-items{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+  @media (max-width:760px){.nav-grid-items{grid-template-columns:repeat(10,1fr);}}
+  .nav-q{
+    width:100%;aspect-ratio:1;border-radius:7px;border:2px solid var(--accent-light);
+    background:#fbfdff;color:var(--primary-dark);font-size:12px;font-weight:700;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s;
+  }
+  .nav-q:hover{border-color:var(--primary);}
+  .nav-q.answered{background:var(--accent-light);border-color:var(--accent);}
+  .nav-q.current{background:var(--primary);color:#fff;border-color:var(--primary-dark);}
+  .nav-legend{margin-top:12px;font-size:11.5px;color:var(--text-muted);line-height:1.8;}
+  .legend-dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:middle;}
+
+  .question-panel{background:var(--bg-card);border-radius:var(--radius);padding:24px 26px;box-shadow:var(--shadow);min-height:340px;}
+  .q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px;}
+  .q-type-tag{
+    background:var(--accent-light);color:var(--primary-dark);font-size:11.5px;font-weight:700;
+    padding:4px 11px;border-radius:12px;text-transform:uppercase;letter-spacing:.3px;
+  }
+  .q-number{color:var(--text-muted);font-size:13px;}
+  .q-text{font-size:16px;line-height:1.6;margin:10px 0 18px;color:var(--text);}
+  .q-hint{
+    display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--accent);
+    cursor:help;border-bottom:1px dashed var(--accent);margin-bottom:14px;position:relative;
+  }
+  .q-hint .tooltip{
+    visibility:hidden;opacity:0;position:absolute;bottom:130%;left:0;
+    background:var(--primary-dark);color:#fff;padding:9px 12px;border-radius:8px;
+    font-size:12.5px;width:260px;line-height:1.5;transition:.2s;z-index:10;box-shadow:var(--shadow-lg);
+  }
+  .q-hint:hover .tooltip{visibility:visible;opacity:1;}
+
+  .options{display:flex;flex-direction:column;gap:9px;}
+  .option-item{
+    display:flex;align-items:center;gap:10px;padding:11px 14px;
+    border:2px solid #e3ecf7;border-radius:var(--radius-sm);cursor:pointer;transition:.15s;font-size:14.5px;
+  }
+  .option-item:hover{border-color:var(--accent);background:#f5f9ff;}
+  .option-item.selected{border-color:var(--primary);background:#e8f1fd;}
+  .option-item input{accent-color:var(--primary);width:17px;height:17px;flex-shrink:0;}
+
+  .calc-input-wrap{display:flex;align-items:center;gap:10px;max-width:320px;}
+  .calc-input-wrap input{flex:1;}
+  .calc-unit{color:var(--text-muted);font-size:13.5px;font-weight:600;}
+
+  .match-table{width:100%;border-collapse:separate;border-spacing:0 8px;}
+  .match-table td{padding:8px 10px;vertical-align:middle;}
+  .match-left{
+    background:#f5f9ff;border-radius:8px;padding:10px 14px;font-weight:600;font-size:14px;min-width:160px;
+  }
+  .match-arrow{color:var(--accent);font-size:16px;text-align:center;width:30px;}
+
+  .graph-wrap{background:#f8fbff;border:1px solid var(--accent-light);border-radius:var(--radius-sm);padding:14px;margin-bottom:16px;display:flex;justify-content:center;}
+
+  .test-footer{display:flex;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap;gap:12px;}
+  .test-footer .nav-btns{display:flex;gap:10px;}
+
+  /* Results */
+  .score-hero{
+    display:flex;align-items:center;gap:26px;flex-wrap:wrap;
+    background:linear-gradient(135deg,var(--primary),var(--accent));color:#fff;
+    border-radius:var(--radius);padding:28px;margin-bottom:20px;box-shadow:var(--shadow-lg);
+  }
+  .score-circle{
+    width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.15);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;
+    border:4px solid rgba(255,255,255,.5);
+  }
+  .score-circle .num{font-size:30px;font-weight:800;line-height:1;}
+  .score-circle .lbl{font-size:11px;opacity:.85;margin-top:2px;}
+  .score-hero .info h2{margin:0 0 6px;font-size:22px;}
+  .score-hero .info p{margin:2px 0;font-size:13.5px;opacity:.92;}
+
+  .stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:20px;}
+  .stat-card{background:var(--bg-card);border-radius:var(--radius-sm);padding:16px 18px;box-shadow:var(--shadow);}
+  .stat-card .label{font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.3px;}
+  .stat-card .value{font-size:22px;font-weight:800;color:var(--primary-dark);margin-top:4px;}
+
+  .cat-bar-row{margin-bottom:14px;}
+  .cat-bar-row .cat-label{display:flex;justify-content:space-between;font-size:13.5px;font-weight:600;margin-bottom:5px;}
+  .cat-bar-bg{background:#eef3fa;border-radius:8px;height:14px;overflow:hidden;}
+  .cat-bar-fill{height:100%;border-radius:8px;background:var(--primary);transition:width .6s ease;}
+
+  .answer-review{border:1px solid #e3ecf7;border-radius:var(--radius-sm);padding:16px 18px;margin-bottom:12px;}
+  .answer-review.wrong{border-color:#f5b5b0;background:var(--danger-bg);}
+  .answer-review.correct{border-color:#a8d5ab;background:var(--success-bg);}
+  .answer-review .ar-head{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;margin-bottom:6px;}
+  .answer-review .ar-head .status.wrong{color:var(--danger);}
+  .answer-review .ar-head .status.correct{color:var(--success);}
+  .answer-review .ar-text{font-size:14px;margin-bottom:6px;}
+  .answer-review .ar-explain{font-size:13px;color:var(--text-muted);background:#fff;padding:9px 11px;border-radius:7px;margin-top:6px;}
+
+  .toast-container{position:fixed;top:18px;right:18px;z-index:1000;display:flex;flex-direction:column;gap:10px;}
+  .toast{
+    background:var(--primary-dark);color:#fff;padding:13px 18px;border-radius:10px;
+    box-shadow:var(--shadow-lg);font-size:13.5px;min-width:230px;max-width:320px;
+    animation:slideIn .3s ease; display:flex;gap:10px;align-items:center;
+  }
+  .toast.success{background:var(--success);}
+  .toast.error{background:var(--danger);}
+  .toast.warn{background:var(--warn);}
+  @keyframes slideIn{from{opacity:0;transform:translateX(30px);}to{opacity:1;transform:translateX(0);}}
+
+  .modal-overlay{
+    display:none;position:fixed;inset:0;background:rgba(8,25,55,.55);
+    align-items:center;justify-content:center;z-index:900;padding:16px;
+  }
+  .modal-overlay.active{display:flex;}
+  .modal-box{background:#fff;border-radius:var(--radius);padding:26px;max-width:400px;box-shadow:var(--shadow-lg);}
+  .modal-box h3{margin-top:0;color:var(--primary-dark);}
+
+  footer.doc-footer{text-align:center;color:var(--text-muted);font-size:12px;margin-top:26px;}
+
+  @media print{
+    header.top,.test-body .nav-grid,.test-footer,.btn-row,#toastContainer,.modal-overlay,
+    #screen-login,#screen-instructions,.no-print{display:none !important;}
+    body{background:#fff;}
+    .card,.score-hero,.stat-card,.answer-review{box-shadow:none !important;}
+  }
+
+  ::-webkit-scrollbar{width:9px;}
+  ::-webkit-scrollbar-thumb{background:var(--accent-light);border-radius:6px;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header class="top">
+    <div class="logo">Ф</div>
+    <div>
+      <h1>Экзаменационное тестирование по физике</h1>
+      <p>Подготовка студентов 1 курса • 10 вариантов • 20 заданий</p>
+    </div>
+  </header>
+
+  <!-- ЭКРАН ВХОДА -->
+  <section class="screen active" id="screen-login">
+    <div class="card">
+      <h2>Идентификация студента</h2>
+      <p style="color:var(--text-muted);font-size:13.5px;">Введите свои данные для начала тестирования. Количество попыток ограничено — не более двух на одного пользователя.</p>
+
+      <label for="inpFio">Фамилия Имя Отчество</label>
+      <input type="text" id="inpFio" placeholder="Например: Иванов Иван Иванович" autocomplete="off">
+      <div class="field-error" id="errFio">Введите корректные ФИО (минимум фамилия и имя).</div>
+
+      <label for="inpSpec">Специальность / группа</label>
+      <input type="text" id="inpSpec" placeholder="Например: Электроэнергетика, гр. ЭЭ-11" autocomplete="off">
+      <div class="field-error" id="errSpec">Укажите специальность и/или номер группы.</div>
+
+      <div id="loginNotices"></div>
+
+      <div class="btn-row">
+        <button class="btn" id="btnGoInstructions">Продолжить →</button>
+        <button class="btn secondary" id="btnResetHere" title="Сбросить сохранённые результаты для указанных данных">Сбросить мои попытки</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН ИНСТРУКЦИИ -->
+  <section class="screen" id="screen-instructions">
+    <div class="card">
+      <span class="variant-badge" id="variantBadge">Вариант №1</span>
+      <h2>Инструкция перед началом тестирования</h2>
+      <ul class="rules-list">
+        <li>Вариант из 20 заданий сгенерирован автоматически и является уникальным для этой попытки.</li>
+        <li>На выполнение отводится <b id="timeLimitLabel">40 минут</b>. По истечении времени тест завершится автоматически.</li>
+        <li>В тесте встречаются задания разных типов: теоретические вопросы, расчётные задачи, задания на соответствие, работа с графиками, практические задачи и тестовые вопросы.</li>
+        <li>Перемещаться между заданиями можно свободно с помощью панели навигации слева (или сверху на мобильных устройствах).</li>
+        <li>После завершения теста будет показан подробный результат в процентах, статистика по типам заданий и разбор ошибок.</li>
+        <li>Общее число попыток — не более двух. Используйте попытку внимательно.</li>
+      </ul>
+      <div class="notice info" id="attemptNoticeBox">Это будет ваша 1-я попытка из 2 возможных.</div>
+      <div class="btn-row">
+        <button class="btn" id="btnStartTest">Начать тестирование</button>
+        <button class="btn secondary" id="btnBackLogin">← Назад</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН ТЕСТА -->
+  <section class="screen" id="screen-test">
+    <div class="test-header">
+      <div>
+        <div style="font-weight:700;">Вариант №<span id="testVariantNum"></span></div>
+        <div class="user-mini"><b id="testUserName"></b> · <span id="testUserSpec"></span></div>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="timer-box" id="timerBox">40:00</div>
+    </div>
+
+    <div class="test-body">
+      <div class="nav-grid">
+        <h4>Задания</h4>
+        <div class="nav-grid-items" id="navGrid"></div>
+        <div class="nav-legend">
+          <div><span class="legend-dot" style="background:#fbfdff;border:2px solid var(--accent-light);"></span>не отвечено</div>
+          <div><span class="legend-dot" style="background:var(--accent-light);"></span>отвечено</div>
+          <div><span class="legend-dot" style="background:var(--primary);"></span>текущее</div>
+        </div>
+        <button class="btn small" style="width:100%;margin-top:14px;" id="btnFinishEarly">Завершить тест</button>
+      </div>
+
+      <div class="question-panel" id="questionPanel"></div>
+    </div>
+
+    <div class="test-footer">
+      <div class="nav-btns">
+        <button class="btn secondary" id="btnPrevQ">← Назад</button>
+        <button class="btn secondary" id="btnNextQ">Далее →</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--text-muted);" id="answeredCounter">Отвечено: 0 / 20</div>
+    </div>
+  </section>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+  <section class="screen" id="screen-results">
+    <div class="score-hero">
+      <div class="score-circle">
+        <div class="num" id="resPercent">0%</div>
+        <div class="lbl">результат</div>
+      </div>
+      <div class="info">
+        <h2 id="resGradeText">Результат теста</h2>
+        <p id="resUserLine"></p>
+        <p id="resVariantLine"></p>
+        <p id="resTimeLine"></p>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card"><div class="label">Правильных ответов</div><div class="value" id="statCorrect">0 / 20</div></div>
+      <div class="stat-card"><div class="label">Итоговый балл</div><div class="value" id="statScore">0.0</div></div>
+      <div class="stat-card"><div class="label">Время прохождения</div><div class="value" id="statTime">00:00</div></div>
+      <div class="stat-card"><div class="label">Попытка</div><div class="value" id="statAttempt">1 / 2</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Статистика по типам заданий</h3>
+      <div id="categoryStats"></div>
+    </div>
+
+    <div class="card">
+      <h3>Рекомендации по улучшению</h3>
+      <div id="recommendations"></div>
+    </div>
+
+    <div class="card">
+      <h3>Разбор заданий</h3>
+      <div id="answerReview"></div>
+    </div>
+
+    <div class="btn-row no-print">
+      <button class="btn" id="btnPrint">🖨 Печать результатов</button>
+      <button class="btn" id="btnExportPdf">📄 Экспорт в PDF</button>
+      <button class="btn secondary" id="btnRestartIfAllowed">Пройти ещё раз</button>
+      <button class="btn danger" id="btnResetFromResults">Сбросить тест</button>
+    </div>
+  </section>
+
+  <footer class="doc-footer">Автономный экзаменационный модуль · Все данные хранятся локально в вашем браузере</footer>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal-box">
+    <h3 id="modalTitle">Подтверждение</h3>
+    <p id="modalText" style="font-size:14px;color:var(--text-muted);"></p>
+    <div class="btn-row">
+      <button class="btn danger" id="modalConfirmBtn">Подтвердить</button>
+      <button class="btn secondary" id="modalCancelBtn">Отмена</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ==========================================================================
+   ЭКЗАМЕНАЦИОННЫЙ МОДУЛЬ ПО ФИЗИКЕ — автономный HTML/CSS/JS документ
+   ========================================================================== */
+
+/* ---------------------------- Утилиты -------------------------------- */
+function rnd(min,max){ return Math.random()*(max-min)+min; }
+function rndInt(min,max){ return Math.floor(rnd(min,max+1)); }
+function round(v,d){ const p=Math.pow(10,d||2); return Math.round(v*p)/p; }
+function pick(arr){ return arr[rndInt(0,arr.length-1)]; }
+function shuffle(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=rndInt(0,i);
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+function fmtTime(sec){
+  sec=Math.max(0,Math.round(sec));
+  const m=Math.floor(sec/60), s=sec%60;
+  return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");
+}
+function escapeHtml(str){
+  return String(str).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function simpleHash(str){
+  let h=0;
+  for(let i=0;i<str.length;i++){ h=((h<<5)-h)+str.charCodeAt(i); h|=0; }
+  return h;
+}
+function xorCipher(text,key){
+  let out="";
+  for(let i=0;i<text.length;i++){ out+=String.fromCharCode(text.charCodeAt(i)^key.charCodeAt(i%key.length)); }
+  return out;
+}
+const CIPHER_KEY="PHYSEXAM-2026-SECRET";
+function encryptData(obj){
+  try{
+    const json=JSON.stringify(obj);
+    return btoa(unescape(encodeURIComponent(xorCipher(json,CIPHER_KEY))));
+  }catch(e){ return null; }
+}
+function decryptData(str){
+  try{
+    const json=xorCipher(decodeURIComponent(escape(atob(str))),CIPHER_KEY);
+    return JSON.parse(json);
+  }catch(e){ return null; }
+}
+function normalizeId(fio,spec){
+  return (fio.trim().toLowerCase()+"|"+spec.trim().toLowerCase()).replace(/\s+/g," ");
+}
+
+/* ---------------------------- Уведомления (toast) --------------------- */
+function showToast(msg,type){
+  const c=document.getElementById("toastContainer");
+  const t=document.createElement("div");
+  t.className="toast "+(type||"");
+  t.textContent=msg;
+  c.appendChild(t);
+  setTimeout(()=>{ t.style.transition=".3s"; t.style.opacity="0"; setTimeout(()=>t.remove(),300); },3600);
+}
+
+/* ---------------------------- Модальное окно --------------------------- */
+let modalConfirmCb=null;
+function openModal(title,text,onConfirm){
+  document.getElementById("modalTitle").textContent=title;
+  document.getElementById("modalText").textContent=text;
+  modalConfirmCb=onConfirm;
+  document.getElementById("modalOverlay").classList.add("active");
+}
+function closeModal(){
+  document.getElementById("modalOverlay").classList.remove("active");
+  modalConfirmCb=null;
+}
+document.getElementById("modalConfirmBtn").addEventListener("click",()=>{
+  if(modalConfirmCb) modalConfirmCb();
+  closeModal();
+});
+document.getElementById("modalCancelBtn").addEventListener("click",closeModal);
+
+/* ======================================================================
+   БАНК ЗАДАНИЙ
+   ====================================================================== */
+
+/* --- Теоретические вопросы (понимание понятий) --- */
+const THEORY_BANK=[
+  {text:"Что называют механическим движением тела?",
+   options:["Изменение формы тела со временем","Изменение положения тела в пространстве относительно других тел с течением времени","Взаимодействие тела с полем тяготения","Процесс нагревания тела"],
+   correct:1, explanation:"Механическое движение — это изменение положения тела в пространстве относительно других тел (тела отсчёта) с течением времени."},
+  {text:"Как формулируется первый закон Ньютона?",
+   options:["Ускорение тела пропорционально приложенной силе","Тело сохраняет состояние покоя или равномерного прямолинейного движения, пока внешние силы не заставят его изменить это состояние","Сила действия равна силе противодействия","Импульс замкнутой системы сохраняется"],
+   correct:1, explanation:"Первый закон Ньютона (закон инерции): тело сохраняет состояние покоя или равномерного прямолинейного движения, если на него не действуют силы или их действие скомпенсировано."},
+  {text:"Что такое инерция?",
+   options:["Свойство тел сохранять скорость своего движения при отсутствии внешних воздействий","Способность тела притягивать другие тела","Мера взаимодействия тел","Свойство тела нагреваться при трении"],
+   correct:0, explanation:"Инерция — свойство тел сохранять состояние покоя или равномерного прямолинейного движения при отсутствии или компенсации внешних воздействий."},
+  {text:"Дайте определение силы как физической величины.",
+   options:["Мера инертности тела","Векторная величина, являющаяся мерой воздействия одного тела на другое, вызывающего ускорение или деформацию","Скалярная величина, равная произведению массы на путь","Мера количества движения тела"],
+   correct:1, explanation:"Сила — векторная величина, характеризующая меру механического воздействия на тело, приводящего к изменению его скорости (ускорению) или деформации."},
+  {text:"Что называется импульсом тела?",
+   options:["Произведение массы тела на его ускорение","Векторная величина, равная произведению массы тела на его скорость","Работа силы за единицу времени","Отношение силы к площади"],
+   correct:1, explanation:"Импульс тела p = m·v — векторная величина, равная произведению массы тела на его скорость, направлена так же, как скорость."},
+  {text:"Сформулируйте закон сохранения механической энергии.",
+   options:["Энергия расходуется только на совершение работы трения","В системе, где действуют только консервативные силы, полная механическая энергия остаётся постоянной","Энергия всегда переходит в тепло","Работа силы равна изменению импульса"],
+   correct:1, explanation:"Закон сохранения механической энергии: если на тела системы действуют только консервативные силы (например, силы тяжести и упругости), полная механическая энергия системы остаётся неизменной."},
+  {text:"Что понимают под температурой тела с точки зрения молекулярно-кинетической теории?",
+   options:["Мера средней кинетической энергии хаотического (теплового) движения молекул тела","Мера потенциальной энергии молекул","Количество теплоты, переданное телу","Скорость движения самой быстрой молекулы"],
+   correct:0, explanation:"Температура — величина, характеризующая среднюю кинетическую энергию хаотического (теплового) движения молекул вещества."},
+  {text:"В чём заключается физический смысл первого начала (закона) термодинамики?",
+   options:["Тепло всегда переходит от холодного тела к горячему","Количество теплоты, переданное системе, идёт на изменение её внутренней энергии и совершение системой работы","КПД идеальной тепловой машины равен единице","Энтропия замкнутой системы убывает"],
+   correct:1, explanation:"Первое начало термодинамики: Q = ΔU + A — теплота, переданная системе, расходуется на изменение внутренней энергии системы и на совершение системой работы над внешними телами."},
+  {text:"Что называется электрическим зарядом?",
+   options:["Физическая величина, определяющая интенсивность электромагнитного взаимодействия тел","Сила, действующая между двумя проводниками","Энергия электрического поля","Скорость движения электронов в проводнике"],
+   correct:0, explanation:"Электрический заряд — скалярная физическая величина, характеризующая свойство тел вступать в электромагнитные взаимодействия."},
+  {text:"Как формулируется закон Ома для участка цепи?",
+   options:["Сила тока прямо пропорциональна сопротивлению участка цепи","Сила тока в участке цепи прямо пропорциональна напряжению на этом участке и обратно пропорциональна его сопротивлению","Напряжение обратно пропорционально силе тока в квадрате","Мощность равна произведению сопротивления на силу тока"],
+   correct:1, explanation:"Закон Ома: I = U/R — сила тока прямо пропорциональна напряжению и обратно пропорциональна сопротивлению участка цепи."},
+  {text:"Что называют магнитным полем?",
+   options:["Особый вид материи, посредством которого осуществляется взаимодействие между движущимися электрическими зарядами","Поле, создаваемое неподвижными зарядами","Разновидность гравитационного поля","Электрическое поле внутри проводника"],
+   correct:0, explanation:"Магнитное поле — особая форма материи, через которую осуществляется силовое взаимодействие между движущимися электрическими зарядами (токами)."},
+  {text:"Дайте определение периода и частоты колебаний.",
+   options:["Период — путь, пройденный телом за колебание; частота — скорость колебания","Период — время одного полного колебания; частота — число колебаний в единицу времени","Период и частота — синонимы одной величины","Период — амплитуда колебаний"],
+   correct:1, explanation:"Период T — время, за которое совершается одно полное колебание. Частота ν = 1/T — число колебаний, совершаемых за единицу времени."},
+];
+
+/* --- Тестовые вопросы (единицы измерения, константы, короткие факты) --- */
+const TEST_BANK=[
+  {text:"Какова единица измерения силы в СИ?", options:["Джоуль","Ньютон","Ватт","Паскаль"], correct:1, explanation:"Единица силы в СИ — ньютон (Н), 1 Н = 1 кг·м/с²."},
+  {text:"Какова единица измерения работы и энергии в СИ?", options:["Ньютон","Ватт","Джоуль","Кулон"], correct:2, explanation:"Единица работы и энергии в СИ — джоуль (Дж), 1 Дж = 1 Н·м."},
+  {text:"Какова единица измерения мощности в СИ?", options:["Джоуль","Ватт","Ампер","Тесла"], correct:1, explanation:"Единица мощности в СИ — ватт (Вт), 1 Вт = 1 Дж/с."},
+  {text:"Чему приблизительно равно ускорение свободного падения у поверхности Земли?", options:["6,67 м/с²","3,14 м/с²","9,8 м/с²","12,0 м/с²"], correct:2, explanation:"Ускорение свободного падения у поверхности Земли принимается равным g ≈ 9,8 м/с² (часто округляют до 10 м/с²)."},
+  {text:"Какова единица измерения электрического заряда в СИ?", options:["Вольт","Ом","Кулон","Генри"], correct:2, explanation:"Единица электрического заряда в СИ — кулон (Кл)."},
+  {text:"Какова единица измерения электрического сопротивления в СИ?", options:["Ампер","Ом","Ватт","Фарад"], correct:1, explanation:"Единица электрического сопротивления в СИ — ом (Ом)."},
+  {text:"Чему приблизительно равна скорость света в вакууме?", options:["3·10⁵ м/с","3·10⁸ м/с","3·10⁶ км/с","3·10³ м/с"], correct:1, explanation:"Скорость света в вакууме c ≈ 3·10⁸ м/с (точнее 299 792 458 м/с)."},
+  {text:"Какова единица измерения давления в СИ?", options:["Паскаль","Джоуль","Ньютон","Бар"], correct:0, explanation:"Единица давления в СИ — паскаль (Па), 1 Па = 1 Н/м²."},
+  {text:"В каких единицах измеряется количество теплоты в СИ?", options:["Калория","Джоуль","Ватт-час","Градус"], correct:1, explanation:"Количество теплоты, как и любая энергия, измеряется в джоулях (Дж) в системе СИ."},
+  {text:"Каков порядок числа Авогадро?", options:["6,02·10²³ моль⁻¹","3,14·10⁸ моль⁻¹","1,6·10⁻¹⁹ моль⁻¹","9,8·10¹⁰ моль⁻¹"], correct:0, explanation:"Постоянная Авогадро N_A ≈ 6,02·10²³ моль⁻¹ — число частиц в одном моле вещества."},
+  {text:"Какова единица измерения магнитной индукции в СИ?", options:["Генри","Вебер","Тесла","Ампер"], correct:2, explanation:"Единица магнитной индукции в СИ — тесла (Тл)."},
+  {text:"Чему равен абсолютный ноль температуры по шкале Цельсия?", options:["0 °C","-100 °C","-273,15 °C","-459 °C"], correct:2, explanation:"Абсолютный ноль соответствует температуре -273,15 °C, то есть 0 К по шкале Кельвина."},
+];
+
+/* --- Расчётные задачи (генераторы с случайными параметрами) --- */
+const CALC_BANK=[
+  { title:"Равномерное движение",
+    gen:()=>{ const s=rndInt(60,480), t=rndInt(4,24);
+      const v=round(s/t,2);
+      return {text:`Тело прошло путь s = ${s} м за время t = ${t} с, двигаясь равномерно. Найдите скорость тела v.`,
+        unit:"м/с", answer:v, tol:0.05,
+        explanation:`При равномерном движении v = s / t = ${s} / ${t} = ${v} м/с.`}; }},
+  { title:"Второй закон Ньютона",
+    gen:()=>{ const m=rndInt(2,40), a=round(rnd(0.5,6),1);
+      const F=round(m*a,2);
+      return {text:`На тело массой m = ${m} кг действует сила, сообщающая ему ускорение a = ${a} м/с². Найдите значение силы F.`,
+        unit:"Н", answer:F, tol:Math.max(0.2,F*0.03),
+        explanation:`По второму закону Ньютона F = m·a = ${m} · ${a} = ${F} Н.`}; }},
+  { title:"Кинетическая энергия",
+    gen:()=>{ const m=rndInt(1,20), v=rndInt(2,20);
+      const Ek=round(m*v*v/2,2);
+      return {text:`Найдите кинетическую энергию тела массой m = ${m} кг, движущегося со скоростью v = ${v} м/с.`,
+        unit:"Дж", answer:Ek, tol:Math.max(0.5,Ek*0.03),
+        explanation:`Кинетическая энергия E_k = m·v² / 2 = ${m} · ${v}² / 2 = ${Ek} Дж.`}; }},
+  { title:"Потенциальная энергия",
+    gen:()=>{ const m=rndInt(1,15), h=rndInt(2,30); const g=9.8;
+      const Ep=round(m*g*h,2);
+      return {text:`Найдите потенциальную энергию тела массой m = ${m} кг, поднятого на высоту h = ${h} м (g = 9,8 м/с²).`,
+        unit:"Дж", answer:Ep, tol:Math.max(0.5,Ep*0.03),
+        explanation:`Потенциальная энергия E_p = m·g·h = ${m} · 9,8 · ${h} = ${Ep} Дж.`}; }},
+  { title:"Импульс тела",
+    gen:()=>{ const m=rndInt(1,25), v=rndInt(2,18);
+      const p=round(m*v,2);
+      return {text:`Найдите импульс тела массой m = ${m} кг, движущегося со скоростью v = ${v} м/с.`,
+        unit:"кг·м/с", answer:p, tol:Math.max(0.3,p*0.03),
+        explanation:`Импульс тела p = m·v = ${m} · ${v} = ${p} кг·м/с.`}; }},
+  { title:"Механическая работа",
+    gen:()=>{ const F=rndInt(5,60), s=rndInt(2,20);
+      const A=round(F*s,2);
+      return {text:`Найдите работу постоянной силы F = ${F} Н, направленной вдоль перемещения тела на расстояние s = ${s} м.`,
+        unit:"Дж", answer:A, tol:Math.max(0.5,A*0.03),
+        explanation:`Работа силы A = F·s·cos(0°) = ${F} · ${s} = ${A} Дж.`}; }},
+  { title:"Закон Ома для участка цепи",
+    gen:()=>{ const U=rndInt(6,36), R=rndInt(2,18);
+      const I=round(U/R,2);
+      return {text:`Найдите силу тока в проводнике, если напряжение на его концах U = ${U} В, а сопротивление R = ${R} Ом.`,
+        unit:"А", answer:I, tol:0.05,
+        explanation:`По закону Ома I = U / R = ${U} / ${R} = ${I} А.`}; }},
+  { title:"Электрическая мощность",
+    gen:()=>{ const U=rndInt(4,220>200?36:36), I=round(rnd(0.5,8),1);
+      const P=round(U*I,2);
+      return {text:`Найдите мощность электрического тока, если напряжение на участке цепи U = ${U} В, а сила тока I = ${I} А.`,
+        unit:"Вт", answer:P, tol:Math.max(0.3,P*0.03),
+        explanation:`Мощность электрического тока P = U·I = ${U} · ${I} = ${P} Вт.`}; }},
+  { title:"Количество теплоты при нагревании",
+    gen:()=>{ const c=pick([380,460,900,4200]), m=rndInt(1,10), dT=rndInt(5,60);
+      const Q=round(c*m*dT/1000,2);
+      return {text:`Найдите количество теплоты (в кДж), необходимое для нагревания тела массой m = ${m} кг с удельной теплоёмкостью c = ${c} Дж/(кг·К) на ΔT = ${dT} °C.`,
+        unit:"кДж", answer:Q, tol:Math.max(0.5,Q*0.04),
+        explanation:`Количество теплоты Q = c·m·ΔT = ${c} · ${m} · ${dT} = ${round(c*m*dT,0)} Дж ≈ ${Q} кДж.`}; }},
+  { title:"Давление твёрдого тела",
+    gen:()=>{ const F=rndInt(20,400), S=round(rnd(0.01,0.5),2);
+      const p=round(F/S,1);
+      return {text:`Найдите давление, которое оказывает тело весом F = ${F} Н на опору площадью S = ${S} м².`,
+        unit:"Па", answer:p, tol:Math.max(1,p*0.04),
+        explanation:`Давление p = F / S = ${F} / ${S} = ${p} Па.`}; }},
+  { title:"Равноускоренное движение (конечная скорость)",
+    gen:()=>{ const v0=rndInt(0,10), a=round(rnd(0.5,4),1), t=rndInt(3,15);
+      const v=round(v0+a*t,2);
+      return {text:`Тело начало движение со скоростью v₀ = ${v0} м/с и двигалось равноускоренно с ускорением a = ${a} м/с² в течение t = ${t} с. Найдите конечную скорость тела v.`,
+        unit:"м/с", answer:v, tol:0.1,
+        explanation:`v = v₀ + a·t = ${v0} + ${a} · ${t} = ${v} м/с.`}; }},
+  { title:"Плотность вещества",
+    gen:()=>{ const m=rndInt(1,50), V=round(rnd(0.5,10),1);
+      const rho=round(m/V,2);
+      return {text:`Найдите плотность вещества, если тело массой m = ${m} кг занимает объём V = ${V} м³.`,
+        unit:"кг/м³", answer:rho, tol:Math.max(0.2,rho*0.04),
+        explanation:`Плотность ρ = m / V = ${m} / ${V} = ${rho} кг/м³.`}; }},
+];
+
+/* --- Задания на соответствие --- */
+const MATCH_BANK=[
+  { title:"Сопоставьте физическую величину и её единицу измерения в СИ",
+    pairs:[{left:"Сила",right:"Ньютон (Н)"},{left:"Работа",right:"Джоуль (Дж)"},{left:"Мощность",right:"Ватт (Вт)"},{left:"Давление",right:"Паскаль (Па)"}] },
+  { title:"Сопоставьте физический закон с его краткой формулировкой",
+    pairs:[{left:"Закон Ома",right:"I = U / R"},{left:"Закон Гука",right:"F = -k·x"},{left:"Второй закон Ньютона",right:"F = m·a"},{left:"Закон всемирного тяготения",right:"F = G·m₁m₂/r²"}] },
+  { title:"Сопоставьте физическую величину с её формулой",
+    pairs:[{left:"Скорость",right:"v = s / t"},{left:"Ускорение",right:"a = Δv / Δt"},{left:"Импульс",right:"p = m·v"},{left:"Кинетическая энергия",right:"E = m·v² / 2"}] },
+  { title:"Сопоставьте вид энергии с формулой её вычисления",
+    pairs:[{left:"Потенциальная энергия тяжести",right:"E = m·g·h"},{left:"Кинетическая энергия",right:"E = m·v² / 2"},{left:"Энергия упругой деформации",right:"E = k·x² / 2"},{left:"Энергия электрического поля конденсатора",right:"E = C·U² / 2"}] },
+  { title:"Сопоставьте измерительный прибор с измеряемой величиной",
+    pairs:[{left:"Амперметр",right:"Сила тока"},{left:"Вольтметр",right:"Напряжение"},{left:"Манометр",right:"Давление"},{left:"Термометр",right:"Температура"}] },
+  { title:"Сопоставьте название процесса перехода вещества с его описанием",
+    pairs:[{left:"Плавление",right:"Переход из твёрдого состояния в жидкое"},{left:"Кипение",right:"Интенсивное парообразование по всему объёму жидкости"},{left:"Конденсация",right:"Переход из газообразного состояния в жидкое"},{left:"Кристаллизация",right:"Переход из жидкого состояния в твёрдое"}] },
+];
+
+/* --- Задания на работу с графиками (инлайн SVG) --- */
+const GRAPH_BANK=[
+  { title:"График равномерного движения",
+    svg:`<svg viewBox="0 0 300 200" width="300" height="200"><line x1="40" y1="170" x2="280" y2="170" stroke="#5b6b85" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="#5b6b85" stroke-width="2"/><text x="270" y="188" font-size="12" fill="#5b6b85">t, с</text><text x="8" y="26" font-size="12" fill="#5b6b85">s, м</text><line x1="40" y1="170" x2="250" y2="40" stroke="#0d47a1" stroke-width="3"/></svg>`,
+    text:"На графике представлена зависимость пути от времени s(t). Каков характер движения тела?",
+    options:["Тело покоится","Тело движется равномерно (прямая линия — постоянная скорость)","Тело движется равноускоренно","Тело совершает колебания"],
+    correct:1, explanation:"Прямолинейный (линейный) график зависимости пути от времени указывает на равномерное движение — скорость постоянна, так как наклон графика (Δs/Δt) не меняется."},
+  { title:"График скорости при равноускоренном движении",
+    svg:`<svg viewBox="0 0 300 200" width="300" height="200"><line x1="40" y1="170" x2="280" y2="170" stroke="#5b6b85" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="#5b6b85" stroke-width="2"/><text x="270" y="188" font-size="12" fill="#5b6b85">t, с</text><text x="8" y="26" font-size="12" fill="#5b6b85">v, м/с</text><line x1="40" y1="150" x2="250" y2="45" stroke="#0d47a1" stroke-width="3"/></svg>`,
+    text:"На графике представлена зависимость скорости тела от времени v(t) — восходящая прямая, не проходящая через начало координат по вертикали (при t=0 скорость v₀>0). Что можно сказать о движении тела?",
+    options:["Движение равномерное","Движение равноускоренное с начальной скоростью v₀ и постоянным ускорением","Тело замедляется","Тело неподвижно"],
+    correct:1, explanation:"Линейный рост v(t) означает постоянное ускорение (a = Δv/Δt = const). Пересечение оси v при t=0 в точке v₀>0 показывает, что тело уже имело начальную скорость — движение равноускоренное."},
+  { title:"График изопроцесса (изотерма)",
+    svg:`<svg viewBox="0 0 300 200" width="300" height="200"><line x1="40" y1="170" x2="280" y2="170" stroke="#5b6b85" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="#5b6b85" stroke-width="2"/><text x="265" y="188" font-size="12" fill="#5b6b85">V</text><text x="12" y="26" font-size="12" fill="#5b6b85">p</text><path d="M 55 40 Q 120 60 260 155" stroke="#0d47a1" stroke-width="3" fill="none"/></svg>`,
+    text:"Кривая на графике p(V) имеет форму гиперболы (давление убывает при росте объёма). Какому изопроцессу идеального газа соответствует такой график?",
+    options:["Изобарному (p = const)","Изохорному (V = const)","Изотермическому (T = const), согласно закону Бойля—Мариотта","Адиабатному"],
+    correct:2, explanation:"Гиперболическая зависимость p от V (p·V = const) характерна для изотермического процесса — закон Бойля-Мариотта."},
+  { title:"График колебательного движения",
+    svg:`<svg viewBox="0 0 300 200" width="300" height="200"><line x1="20" y1="100" x2="280" y2="100" stroke="#5b6b85" stroke-width="2"/><text x="265" y="118" font-size="12" fill="#5b6b85">t</text><text x="24" y="30" font-size="12" fill="#5b6b85">x</text><path d="M 20 100 Q 55 30 90 100 T 160 100 T 230 100 T 280 100" stroke="#0d47a1" stroke-width="3" fill="none"/></svg>`,
+    text:"На графике представлена периодическая волнообразная кривая x(t) — синусоида. Какой физической величиной определяется расстояние между двумя соседними максимумами (по оси времени)?",
+    options:["Амплитудой колебаний","Периодом колебаний T","Частотой колебаний ν","Фазой колебаний"],
+    correct:1, explanation:"Расстояние между двумя соседними одинаковыми фазами (например, максимумами) по оси времени равно периоду колебаний T."},
+  { title:"Вольт-амперная характеристика проводника",
+    svg:`<svg viewBox="0 0 300 200" width="300" height="200"><line x1="40" y1="170" x2="280" y2="170" stroke="#5b6b85" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="#5b6b85" stroke-width="2"/><text x="260" y="188" font-size="12" fill="#5b6b85">U, В</text><text x="6" y="26" font-size="12" fill="#5b6b85">I, А</text><line x1="40" y1="170" x2="230" y2="50" stroke="#0d47a1" stroke-width="3"/></svg>`,
+    text:"На графике представлена вольт-амперная характеристика проводника I(U) — прямая линия, проходящая через начало координат. О чём это свидетельствует?",
+    options:["Проводник не подчиняется закону Ома","Сопротивление проводника постоянно и не зависит от напряжения (закон Ома выполняется)","Сопротивление растёт пропорционально U²","Проводник является полупроводником"],
+    correct:1, explanation:"Прямая пропорциональность I и U (график — прямая через начало координат) означает, что сопротивление R = U/I постоянно, то есть выполняется закон Ома."},
+  { title:"График свободного падения тела",
+    svg:`<svg viewBox="0 0 300 200" width="300" height="200"><line x1="40" y1="170" x2="280" y2="170" stroke="#5b6b85" stroke-width="2"/><line x1="40" y1="170" x2="40" y2="20" stroke="#5b6b85" stroke-width="2"/><text x="260" y="188" font-size="12" fill="#5b6b85">t, с</text><text x="8" y="26" font-size="12" fill="#5b6b85">h, м</text><path d="M 40 170 Q 130 165 280 30" stroke="#0d47a1" stroke-width="3" fill="none"/></svg>`,
+    text:"График зависимости пройденного пути h от времени t при свободном падении представляет собой параболу (кривую с возрастающей крутизной). Что это означает?",
+    options:["Тело движется равномерно","Скорость тела с течением времени увеличивается — движение равноускоренное","Скорость тела уменьшается","Тело находится в состоянии покоя"],
+    correct:1, explanation:"Параболическая зависимость h(t) характерна для равноускоренного движения (h = g·t²/2): скорость (наклон касательной к графику) непрерывно возрастает."},
+];
+
+/* --- Практические задачи (сюжетные, численный ответ) --- */
+const PRACTICAL_BANK=[
+  { title:"Автомобиль на трассе",
+    gen:()=>{ const v0=rndInt(0,15), a=round(rnd(1,3),1), t=rndInt(5,12);
+      const s=round(v0*t+a*t*t/2,1);
+      return {text:`Автомобиль начал движение со скоростью v₀ = ${v0} м/с и двигался равноускоренно с ускорением a = ${a} м/с² в течение t = ${t} с. Какой путь s прошёл автомобиль за это время?`,
+        unit:"м", answer:s, tol:Math.max(1,s*0.04),
+        explanation:`Путь при равноускоренном движении s = v₀·t + a·t²/2 = ${v0}·${t} + ${a}·${t}²/2 = ${s} м.`}; }},
+  { title:"Тело, брошенное вертикально вверх",
+    gen:()=>{ const v0=rndInt(10,30); const g=9.8;
+      const hmax=round(v0*v0/(2*g),2);
+      return {text:`Тело брошено вертикально вверх с начальной скоростью v₀ = ${v0} м/с. На какую максимальную высоту h оно поднимется (g = 9,8 м/с²; сопротивлением воздуха пренебречь)?`,
+        unit:"м", answer:hmax, tol:Math.max(0.3,hmax*0.04),
+        explanation:`В верхней точке скорость равна нулю: 0 = v₀² - 2gh, откуда h = v₀² / (2g) = ${v0}² / (2·9,8) = ${hmax} м.`}; }},
+  { title:"Нагрев воды кипятильником",
+    gen:()=>{ const m=rndInt(1,4), dT=rndInt(20,70), Peff=rndInt(500,1500);
+      const Q=m*4200*dT;
+      const t=round(Q/Peff,1);
+      return {text:`Кипятильник мощностью P = ${Peff} Вт нагревает воду массой m = ${m} кг на ΔT = ${dT} °C. За какое время t произойдёт нагрев (удельная теплоёмкость воды c = 4200 Дж/(кг·К), потерями тепла пренебречь)?`,
+        unit:"с", answer:t, tol:Math.max(2,t*0.05),
+        explanation:`Q = c·m·ΔT = 4200·${m}·${dT} = ${Q} Дж. Время t = Q / P = ${Q} / ${Peff} ≈ ${t} с.`}; }},
+  { title:"Электрическая цепь: последовательное соединение",
+    gen:()=>{ const R1=rndInt(2,15), R2=rndInt(2,15), U=rndInt(6,24);
+      const Rtot=R1+R2; const I=round(U/Rtot,3);
+      return {text:`Два резистора сопротивлением R₁ = ${R1} Ом и R₂ = ${R2} Ом соединены последовательно и подключены к источнику напряжением U = ${U} В. Найдите силу тока I в цепи.`,
+        unit:"А", answer:I, tol:0.03,
+        explanation:`Общее сопротивление при последовательном соединении R = R₁ + R₂ = ${R1} + ${R2} = ${Rtot} Ом. Сила тока I = U / R = ${U} / ${Rtot} ≈ ${I} А.`}; }},
+  { title:"Груз на наклонной плоскости (сила тяжести)",
+    gen:()=>{ const m=rndInt(2,20); const g=9.8;
+      const P=round(m*g,1);
+      return {text:`Найдите силу тяжести, действующую на груз массой m = ${m} кг (g = 9,8 м/с²).`,
+        unit:"Н", answer:P, tol:Math.max(0.3,P*0.03),
+        explanation:`Сила тяжести F = m·g = ${m} · 9,8 = ${P} Н.`}; }},
+  { title:"КПД простого механизма",
+    gen:()=>{ const Auseful=rndInt(200,900), Afull=Auseful+rndInt(50,400);
+      const eff=round(Auseful/Afull*100,1);
+      return {text:`При подъёме груза с помощью механизма была совершена полная работа A_полн = ${Afull} Дж, из которых полезная работа составила A_полезн = ${Auseful} Дж. Найдите КПД механизма η.`,
+        unit:"%", answer:eff, tol:1,
+        explanation:`КПД η = (A_полезн / A_полн) · 100% = (${Auseful} / ${Afull}) · 100% ≈ ${eff}%.`}; }},
+];
+
+/* ======================================================================
+   ГЕНЕРАЦИЯ ВАРИАНТОВ
+   ====================================================================== */
+const COMPOSITION={theory:4, test:4, calc:5, matching:3, graph:2, practical:2}; // всего 20
+const TOTAL_VARIANTS=10;
+const TIME_LIMIT_SECONDS=40*60;
+
+let ALL_VARIANTS=[]; // массив из 10 вариантов, каждый — массив 20 вопросов
+
+function buildQuestionFromTheoryLike(bank,type){
+  const item=pick(bank);
+  return {
+    type:type,
+    text:item.text,
+    options:item.options,
+    correct:item.correct,
+    explanation:item.explanation
+  };
+}
+function buildCalcQuestion(bank,type){
+  const tmpl=pick(bank);
+  const g=tmpl.gen();
+  return {
+    type:type,
+    title:tmpl.title,
+    text:g.text,
+    unit:g.unit,
+    answer:g.answer,
+    tol:g.tol,
+    explanation:g.explanation
+  };
+}
+function buildMatchQuestion(){
+  const tmpl=pick(MATCH_BANK);
+  const pairs=tmpl.pairs;
+  const rightShuffled=shuffle(pairs.map(p=>p.right));
+  return {
+    type:"matching",
+    title:tmpl.title,
+    pairs:pairs,
+    rightOptions:rightShuffled
+  };
+}
+function buildGraphQuestion(){
+  const item=pick(GRAPH_BANK);
+  return {
+    type:"graph",
+    title:item.title,
+    svg:item.svg,
+    text:item.text,
+    options:item.options,
+    correct:item.correct,
+    explanation:item.explanation
+  };
+}
+
+function pickN(arr,n){
+  // выбираем n элементов, допускается повтор источника если n > длины банка, но перемешиваем каждый раз
+  const res=[];
+  let pool=shuffle(arr);
+  let idx=0;
+  for(let i=0;i<n;i++){
+    if(idx>=pool.length){ pool=shuffle(arr); idx=0; }
+    res.push(pool[idx]); idx++;
+  }
+  return res;
+}
+
+function generateOneVariant(){
+  const qs=[];
+  pickN(THEORY_BANK,COMPOSITION.theory).forEach(item=>{
+    qs.push({type:"theory", text:item.text, options:item.options, correct:item.correct, explanation:item.explanation});
+  });
+  pickN(TEST_BANK,COMPOSITION.test).forEach(item=>{
+    qs.push({type:"test", text:item.text, options:item.options, correct:item.correct, explanation:item.explanation});
+  });
+  pickN(CALC_BANK,COMPOSITION.calc).forEach(tmpl=>{
+    const g=tmpl.gen();
+    qs.push({type:"calc", title:tmpl.title, text:g.text, unit:g.unit, answer:g.answer, tol:g.tol, explanation:g.explanation});
+  });
+  pickN(MATCH_BANK,COMPOSITION.matching).forEach(tmpl=>{
+    const rightShuffled=shuffle(tmpl.pairs.map(p=>p.right));
+    qs.push({type:"matching", title:tmpl.title, pairs:tmpl.pairs, rightOptions:rightShuffled});
+  });
+  pickN(GRAPH_BANK,COMPOSITION.graph).forEach(item=>{
+    qs.push({type:"graph", title:item.title, svg:item.svg, text:item.text, options:item.options, correct:item.correct, explanation:item.explanation});
+  });
+  pickN(PRACTICAL_BANK,COMPOSITION.practical).forEach(tmpl=>{
+    const g=tmpl.gen();
+    qs.push({type:"practical", title:tmpl.title, text:g.text, unit:g.unit, answer:g.answer, tol:g.tol, explanation:g.explanation});
+  });
+  return shuffle(qs);
+}
+
+function generateAllVariants(){
+  ALL_VARIANTS=[];
+  for(let i=0;i<TOTAL_VARIANTS;i++){
+    ALL_VARIANTS.push(generateOneVariant());
+  }
+}
+
+const TYPE_LABELS={
+  theory:"Теоретический вопрос",
+  test:"Тестовый вопрос",
+  calc:"Расчётная задача",
+  matching:"Задание на соответствие",
+  graph:"Работа с графиком",
+  practical:"Практическая задача"
+};
+const TYPE_LABELS_SHORT={
+  theory:"Теория", test:"Тест", calc:"Расчёт", matching:"Соответствие", graph:"График", practical:"Практика"
+};
+
+/* ======================================================================
+   СОСТОЯНИЕ ПРИЛОЖЕНИЯ
+   ====================================================================== */
+const STORAGE_KEY="physexam_users_v1";
+let state={
+  fio:"", spec:"", userId:"",
+  variantIndex:0,
+  questions:[],
+  answers:{},       // qIndex -> ответ (формат зависит от типа)
+  currentQ:0,
+  timeLeft:TIME_LIMIT_SECONDS,
+  timerHandle:null,
+  startedAt:null,
+  finished:false,
+  attemptsBefore:0
+};
+
+function loadUsersDb(){
+  const raw=localStorage.getItem(STORAGE_KEY);
+  if(!raw) return {};
+  const data=decryptData(raw);
+  return data||{};
+}
+function saveUsersDb(db){
+  const enc=encryptData(db);
+  if(enc) localStorage.setItem(STORAGE_KEY,enc);
+}
+
+function showScreen(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+/* ------------------------- ЭКРАН ВХОДА --------------------------- */
+function validateLogin(){
+  const fio=document.getElementById("inpFio").value.trim();
+  const spec=document.getElementById("inpSpec").value.trim();
+  let ok=true;
+  const fioParts=fio.split(/\s+/).filter(Boolean);
+  if(fioParts.length<2){
+    document.getElementById("errFio").classList.add("show"); ok=false;
+  }else{
+    document.getElementById("errFio").classList.remove("show");
+  }
+  if(spec.length<2){
+    document.getElementById("errSpec").classList.add("show"); ok=false;
+  }else{
+    document.getElementById("errSpec").classList.remove("show");
+  }
+  return ok?{fio,spec}:null;
+}
+
+document.getElementById("btnGoInstructions").addEventListener("click",()=>{
+  const v=validateLogin();
+  if(!v){ showToast("Проверьте правильность заполнения полей","error"); return; }
+  state.fio=v.fio; state.spec=v.spec; state.userId=normalizeId(v.fio,v.spec);
+
+  const db=loadUsersDb();
+  const rec=db[state.userId];
+  const attempts=(rec && rec.attempts)?rec.attempts:[];
+  state.attemptsBefore=attempts.length;
+
+  const noticeBox=document.getElementById("loginNotices");
+  noticeBox.innerHTML="";
+
+  if(attempts.length>=2){
+    const box=document.createElement("div");
+    box.className="notice danger";
+    box.innerHTML="⛔ Лимит попыток исчерпан (2 из 2). Дальнейшее прохождение теста для этих данных недоступно.";
+    noticeBox.appendChild(box);
+    const hist=document.createElement("div");
+    hist.className="attempts-history";
+    hist.innerHTML="<b>История попыток:</b>"+renderAttemptsTable(attempts);
+    noticeBox.appendChild(hist);
+    showToast("Достигнут лимит попыток для указанных данных","error");
+    return;
+  }
+
+  generateAllVariants();
+  state.variantIndex=rndInt(0,TOTAL_VARIANTS-1);
+  state.questions=ALL_VARIANTS[state.variantIndex];
+  state.answers={};
+  state.currentQ=0;
+  state.timeLeft=TIME_LIMIT_SECONDS;
+  state.finished=false;
+
+  document.getElementById("variantBadge").textContent="Вариант №"+(state.variantIndex+1);
+  document.getElementById("timeLimitLabel").textContent=Math.round(TIME_LIMIT_SECONDS/60)+" минут";
+  const attemptNotice=document.getElementById("attemptNoticeBox");
+  if(attempts.length===0){
+    attemptNotice.className="notice info";
+    attemptNotice.textContent="Это будет ваша 1-я попытка из 2 возможных.";
+  }else{
+    attemptNotice.className="notice warn";
+    attemptNotice.textContent="⚠ Внимание: это будет ваша 2-я (последняя) попытка из 2 возможных.";
+  }
+  showScreen("screen-instructions");
+});
+
+document.getElementById("btnResetHere").addEventListener("click",()=>{
+  const fio=document.getElementById("inpFio").value.trim();
+  const spec=document.getElementById("inpSpec").value.trim();
+  if(fio.split(/\s+/).filter(Boolean).length<2 || spec.length<2){
+    showToast("Заполните ФИО и специальность, чтобы сбросить попытки","warn");
+    return;
+  }
+  openModal("Сброс попыток","Вы уверены, что хотите удалить сохранённые результаты для этих ФИО и специальности? Действие необратимо.",()=>{
+    const id=normalizeId(fio,spec);
+    const db=loadUsersDb();
+    delete db[id];
+    saveUsersDb(db);
+    document.getElementById("loginNotices").innerHTML="";
+    showToast("Данные попыток сброшены","success");
+  });
+});
+
+function renderAttemptsTable(attempts){
+  let html="<table><tr><th>№</th><th>Дата</th><th>Вариант</th><th>Результат</th></tr>";
+  attempts.forEach((a,i)=>{
+    html+=`<tr><td>${i+1}</td><td>${a.date}</td><td>№${a.variant}</td><td>${a.percent}%</td></tr>`;
+  });
+  html+="</table>";
+  return html;
+}
+
+document.getElementById("btnBackLogin").addEventListener("click",()=>showScreen("screen-login"));
+
+/* ------------------------- ЗАПУСК ТЕСТА --------------------------- */
+document.getElementById("btnStartTest").addEventListener("click",()=>{
+  state.startedAt=Date.now();
+  document.getElementById("testVariantNum").textContent=(state.variantIndex+1);
+  document.getElementById("testUserName").textContent=state.fio;
+  document.getElementById("testUserSpec").textContent=state.spec;
+  buildNavGrid();
+  renderQuestion(0);
+  startTimer();
+  showScreen("screen-test");
+});
+
+function startTimer(){
+  clearInterval(state.timerHandle);
+  updateTimerDisplay();
+  state.timerHandle=setInterval(()=>{
+    state.timeLeft--;
+    updateTimerDisplay();
+    if(state.timeLeft<=0){
+      clearInterval(state.timerHandle);
+      showToast("Время истекло! Тест завершён автоматически.","warn");
+      finishTest(true);
+    }
+  },1000);
+}
+function updateTimerDisplay(){
+  const box=document.getElementById("timerBox");
+  box.textContent=fmtTime(state.timeLeft);
+  box.classList.toggle("low", state.timeLeft<=60);
+}
+
+/* ------------------------- НАВИГАЦИЯ ПО ВОПРОСАМ --------------------------- */
+function buildNavGrid(){
+  const grid=document.getElementById("navGrid");
+  grid.innerHTML="";
+  state.questions.forEach((q,i)=>{
+    const b=document.createElement("button");
+    b.className="nav-q";
+    b.textContent=i+1;
+    b.title=TYPE_LABELS[q.type];
+    b.addEventListener("click",()=>{ renderQuestion(i); });
+    grid.appendChild(b);
+  });
+  refreshNavGrid();
+}
+function refreshNavGrid(){
+  const grid=document.getElementById("navGrid");
+  Array.from(grid.children).forEach((b,i)=>{
+    b.classList.toggle("current", i===state.currentQ);
+    b.classList.toggle("answered", state.answers.hasOwnProperty(i));
+  });
+  const answeredCount=Object.keys(state.answers).length;
+  document.getElementById("answeredCounter").textContent=`Отвечено: ${answeredCount} / ${state.questions.length}`;
+  document.getElementById("progressBar").style.width=(answeredCount/state.questions.length*100)+"%";
+}
+
+document.getElementById("btnPrevQ").addEventListener("click",()=>{
+  if(state.currentQ>0) renderQuestion(state.currentQ-1);
+});
+document.getElementById("btnNextQ").addEventListener("click",()=>{
+  if(state.currentQ<state.questions.length-1) renderQuestion(state.currentQ+1);
+  else { showToast("Это последнее задание варианта","info"); }
+});
+document.getElementById("btnFinishEarly").addEventListener("click",()=>{
+  const answered=Object.keys(state.answers).length;
+  const missing=state.questions.length-answered;
+  const msg=missing>0
+    ? `Вы ответили на ${answered} из ${state.questions.length} заданий. ${missing} заданий останутся без ответа. Завершить тест?`
+    : "Вы ответили на все задания. Завершить тест и посмотреть результат?";
+  openModal("Завершение теста",msg,()=>finishTest(false));
+});
+
+/* ------------------------- РЕНДЕР ВОПРОСА --------------------------- */
+function renderQuestion(i){
+  state.currentQ=i;
+  const q=state.questions[i];
+  const panel=document.getElementById("questionPanel");
+  let html="";
+
+  html+=`<div class="q-meta"><span class="q-type-tag">${TYPE_LABELS[q.type]}</span><span class="q-number">Задание ${i+1} из ${state.questions.length}</span></div>`;
+
+  if(q.type==="theory" || q.type==="test"){
+    html+=`<div class="q-text">${escapeHtml(q.text)}</div>`;
+    html+=renderHint("Внимательно перечитайте формулировку — правильный вариант только один.");
+    html+=`<div class="options">`;
+    q.options.forEach((opt,idx)=>{
+      const sel=state.answers[i]===idx?"selected":"";
+      html+=`<label class="option-item ${sel}" data-idx="${idx}">
+        <input type="radio" name="q${i}" value="${idx}" ${state.answers[i]===idx?"checked":""}>
+        <span>${escapeHtml(opt)}</span>
+      </label>`;
+    });
+    html+=`</div>`;
+  }
+  else if(q.type==="calc" || q.type==="practical"){
+    html+=`<div class="q-text">${escapeHtml(q.text)}</div>`;
+    html+=renderHint("Подставьте данные в соответствующую формулу и округлите ответ до сотых, если необходимо.");
+    const val=state.answers[i]!==undefined?state.answers[i]:"";
+    html+=`<div class="calc-input-wrap">
+      <input type="number" step="any" id="calcInput" placeholder="Введите число" value="${val}">
+      <span class="calc-unit">${escapeHtml(q.unit)}</span>
+    </div>`;
+  }
+  else if(q.type==="matching"){
+    html+=`<div class="q-text">${escapeHtml(q.title)}</div>`;
+    html+=renderHint("Для каждого понятия слева выберите соответствующий вариант справа.");
+    html+=`<table class="match-table">`;
+    q.pairs.forEach((p,pIdx)=>{
+      const currentVal=(state.answers[i] && state.answers[i][pIdx]!==undefined)?state.answers[i][pIdx]:"";
+      html+=`<tr>
+        <td><div class="match-left">${escapeHtml(p.left)}</div></td>
+        <td class="match-arrow">→</td>
+        <td>
+          <select data-pair="${pIdx}" class="matchSelect">
+            <option value="">— выберите —</option>
+            ${q.rightOptions.map(r=>`<option value="${escapeHtml(r)}" ${currentVal===r?"selected":""}>${escapeHtml(r)}</option>`).join("")}
+          </select>
+        </td>
+      </tr>`;
+    });
+    html+=`</table>`;
+  }
+  else if(q.type==="graph"){
+    html+=`<div class="q-text">${escapeHtml(q.title)}</div>`;
+    html+=`<div class="graph-wrap">${q.svg}</div>`;
+    html+=`<div class="q-text">${escapeHtml(q.text)}</div>`;
+    html+=renderHint("Обратите внимание на форму кривой: прямая, парабола или гипербола указывают на разный характер процесса.");
+    html+=`<div class="options">`;
+    q.options.forEach((opt,idx)=>{
+      const sel=state.answers[i]===idx?"selected":"";
+      html+=`<label class="option-item ${sel}" data-idx="${idx}">
+        <input type="radio" name="q${i}" value="${idx}" ${state.answers[i]===idx?"checked":""}>
+        <span>${escapeHtml(opt)}</span>
+      </label>`;
+    });
+    html+=`</div>`;
+  }
+
+  panel.innerHTML=html;
+  attachQuestionHandlers(i,q);
+  refreshNavGrid();
+}
+
+function renderHint(text){
+  return `<div class="q-hint">💡 Подсказка<span class="tooltip">${escapeHtml(text)}</span></div>`;
+}
+
+function attachQuestionHandlers(i,q){
+  if(q.type==="theory" || q.type==="test" || q.type==="graph"){
+    document.querySelectorAll(`.option-item`).forEach(el=>{
+      el.addEventListener("click",()=>{
+        const idx=parseInt(el.getAttribute("data-idx"),10);
+        state.answers[i]=idx;
+        document.querySelectorAll(".option-item").forEach(o=>o.classList.remove("selected"));
+        el.classList.add("selected");
+        refreshNavGrid();
+      });
+    });
+  }
+  else if(q.type==="calc" || q.type==="practical"){
+    const inp=document.getElementById("calcInput");
+    inp.addEventListener("input",()=>{
+      if(inp.value.trim()===""){ delete state.answers[i]; }
+      else{ state.answers[i]=parseFloat(inp.value.replace(",",".")); }
+      refreshNavGrid();
+    });
+  }
+  else if(q.type==="matching"){
+    document.querySelectorAll(".matchSelect").forEach(sel=>{
+      sel.addEventListener("change",()=>{
+        const pIdx=parseInt(sel.getAttribute("data-pair"),10);
+        if(!state.answers[i]) state.answers[i]={};
+        if(sel.value==="") delete state.answers[i][pIdx];
+        else state.answers[i][pIdx]=sel.value;
+        if(Object.keys(state.answers[i]).length===0) delete state.answers[i];
+        refreshNavGrid();
+      });
+    });
+  }
+}
+
+/* ======================================================================
+   ПРОВЕРКА ОТВЕТОВ И РЕЗУЛЬТАТЫ
+   ====================================================================== */
+function gradeQuestion(q,userAns){
+  if(userAns===undefined || userAns===null || userAns==="") return {points:0,correct:false,fraction:0};
+  if(q.type==="theory" || q.type==="test" || q.type==="graph"){
+    const correct=(userAns===q.correct);
+    return {points:correct?1:0, correct, fraction:correct?1:0};
+  }
+  if(q.type==="calc" || q.type==="practical"){
+    if(typeof userAns!=="number" || isNaN(userAns)) return {points:0,correct:false,fraction:0};
+    const diff=Math.abs(userAns-q.answer);
+    const ok=diff<=q.tol;
+    return {points:ok?1:0, correct:ok, fraction:ok?1:0};
+  }
+  if(q.type==="matching"){
+    let correctCount=0;
+    q.pairs.forEach((p,idx)=>{
+      if(userAns[idx]===p.right) correctCount++;
+    });
+    const fraction=correctCount/q.pairs.length;
+    return {points:fraction, correct:fraction===1, fraction};
+  }
+  return {points:0,correct:false,fraction:0};
+}
+
+function finishTest(auto){
+  if(state.finished) return;
+  state.finished=true;
+  clearInterval(state.timerHandle);
+
+  const timeSpentSec=Math.round((Date.now()-state.startedAt)/1000);
+  const results=state.questions.map((q,i)=>gradeQuestion(q,state.answers[i]));
+  const totalScore=results.reduce((s,r)=>s+r.points,0);
+  const percent=round(totalScore/state.questions.length*100,1);
+
+  // статистика по категориям
+  const catStats={};
+  Object.keys(TYPE_LABELS).forEach(t=>catStats[t]={correct:0,total:0});
+  state.questions.forEach((q,i)=>{
+    catStats[q.type].total++;
+    catStats[q.type].correct+=results[i].fraction;
+  });
+
+  const db=loadUsersDb();
+  if(!db[state.userId]) db[state.userId]={attempts:[]};
+  const record={
+    date:new Date().toLocaleString("ru-RU"),
+    variant:state.variantIndex+1,
+    score:round(totalScore,2),
+    total:state.questions.length,
+    percent:percent,
+    timeSpent:timeSpentSec,
+    fio:state.fio, spec:state.spec,
+    catStats:catStats
+  };
+  record.checksum=simpleHash(JSON.stringify({date:record.date,score:record.score,percent:record.percent}));
+  db[state.userId].attempts.push(record);
+  saveUsersDb(db);
+
+  renderResults(results,totalScore,percent,timeSpentSec,catStats,db[state.userId].attempts.length,auto);
+  showScreen("screen-results");
+}
+
+function renderResults(results,totalScore,percent,timeSpentSec,catStats,attemptNumber,auto){
+  document.getElementById("resPercent").textContent=percent+"%";
+  let gradeText="Результат теста";
+  if(percent>=85) gradeText="Отличный результат!";
+  else if(percent>=70) gradeText="Хороший результат";
+  else if(percent>=50) gradeText="Удовлетворительный результат";
+  else gradeText="Результат нуждается в улучшении";
+  document.getElementById("resGradeText").textContent=gradeText+(auto?" (тест завершён по истечении времени)":"");
+  document.getElementById("resUserLine").textContent=`Студент: ${state.fio} · ${state.spec}`;
+  document.getElementById("resVariantLine").textContent=`Вариант №${state.variantIndex+1}`;
+  document.getElementById("resTimeLine").textContent=`Время прохождения: ${fmtTime(timeSpentSec)}`;
+
+  document.getElementById("statCorrect").textContent=`${round(totalScore,1)} / ${state.questions.length}`;
+  document.getElementById("statScore").textContent=round(totalScore,2);
+  document.getElementById("statTime").textContent=fmtTime(timeSpentSec);
+  document.getElementById("statAttempt").textContent=`${attemptNumber} / 2`;
+
+  // категории
+  const catBox=document.getElementById("categoryStats");
+  catBox.innerHTML="";
+  Object.keys(catStats).forEach(t=>{
+    const cs=catStats[t];
+    if(cs.total===0) return;
+    const pct=round(cs.correct/cs.total*100,0);
+    const row=document.createElement("div");
+    row.className="cat-bar-row";
+    row.innerHTML=`<div class="cat-label"><span>${TYPE_LABELS[t]}</span><span>${round(cs.correct,1)} / ${cs.total} (${pct}%)</span></div>
+      <div class="cat-bar-bg"><div class="cat-bar-fill" style="width:${pct}%;background:${pct>=70?"var(--success)":pct>=45?"var(--warn)":"var(--danger)"}"></div></div>`;
+    catBox.appendChild(row);
+  });
+
+  // рекомендации
+  const recBox=document.getElementById("recommendations");
+  recBox.innerHTML="";
+  const weak=[];
+  Object.keys(catStats).forEach(t=>{
+    const cs=catStats[t];
+    if(cs.total===0) return;
+    const pct=cs.correct/cs.total*100;
+    if(pct<60) weak.push({type:t,pct:round(pct,0)});
+  });
+  if(weak.length===0){
+    recBox.innerHTML=`<div class="notice success">Все разделы усвоены хорошо. Рекомендуем поддерживать уровень подготовки регулярным повторением материала.</div>`;
+  }else{
+    weak.sort((a,b)=>a.pct-b.pct).forEach(w=>{
+      const advice=RECOMMENDATIONS[w.type];
+      recBox.innerHTML+=`<div class="notice warn"><b>${TYPE_LABELS[w.type]} (${w.pct}%):</b> ${advice}</div>`;
+    });
+  }
+
+  // разбор заданий
+  const reviewBox=document.getElementById("answerReview");
+  reviewBox.innerHTML="";
+  state.questions.forEach((q,i)=>{
+    const r=results[i];
+    const div=document.createElement("div");
+    div.className="answer-review "+(r.correct?"correct":"wrong");
+    let userAnswerText=formatUserAnswer(q,state.answers[i]);
+    let correctAnswerText=formatCorrectAnswer(q);
+    div.innerHTML=`
+      <div class="ar-head"><span>Задание ${i+1} · ${TYPE_LABELS[q.type]}</span><span class="status ${r.correct?"correct":"wrong"}">${r.correct?"✔ Верно":(r.fraction>0?"◐ Частично верно":"✘ Неверно")}</span></div>
+      <div class="ar-text">${escapeHtml(q.text||q.title)}</div>
+      <div style="font-size:13px;"><b>Ваш ответ:</b> ${userAnswerText}</div>
+      ${!r.correct?`<div style="font-size:13px;margin-top:4px;"><b>Правильный ответ:</b> ${correctAnswerText}</div><div class="ar-explain">${escapeHtml(q.explanation||"Решение соответствует применению базовой формулы данного раздела.")}</div>`:""}
+    `;
+    reviewBox.appendChild(div);
+  });
+
+  // возможность повторной попытки
+  const btnRestart=document.getElementById("btnRestartIfAllowed");
+  btnRestart.style.display = attemptNumber<2 ? "inline-flex" : "none";
+}
+
+const RECOMMENDATIONS={
+  theory:"Повторите основные определения и формулировки законов механики, термодинамики и электродинамики по конспекту лекций и учебнику.",
+  test:"Обратите внимание на единицы измерения физических величин в СИ и значения основных физических констант — составьте карточки-подсказки.",
+  calc:"Потренируйтесь в решении типовых расчётных задач, уделяя внимание правильной подстановке величин в формулы и проверке размерностей.",
+  matching:"Составьте сводную таблицу «величина — формула — единица измерения» для систематизации материала.",
+  graph:"Повторите, как по виду графика (прямая, парабола, гипербола, синусоида) определять характер физического процесса.",
+  practical:"Решайте больше практических задач из учебника, разбирая условие пошагово: дано, формула, подстановка, ответ."
+};
+
+function formatUserAnswer(q,ans){
+  if(ans===undefined || ans===null || ans==="" ) return "<i>нет ответа</i>";
+  if(q.type==="theory"||q.type==="test"||q.type==="graph") return escapeHtml(q.options[ans]);
+  if(q.type==="calc"||q.type==="practical") return escapeHtml(ans)+" "+escapeHtml(q.unit);
+  if(q.type==="matching"){
+    return q.pairs.map((p,idx)=>`${escapeHtml(p.left)} → ${ans[idx]?escapeHtml(ans[idx]):"—"}`).join("<br>");
+  }
+  return "—";
+}
+function formatCorrectAnswer(q){
+  if(q.type==="theory"||q.type==="test"||q.type==="graph") return escapeHtml(q.options[q.correct]);
+  if(q.type==="calc"||q.type==="practical") return escapeHtml(q.answer)+" "+escapeHtml(q.unit);
+  if(q.type==="matching") return q.pairs.map(p=>`${escapeHtml(p.left)} → ${escapeHtml(p.right)}`).join("<br>");
+  return "—";
+}
+
+/* ------------------------- КНОПКИ РЕЗУЛЬТАТОВ --------------------------- */
+document.getElementById("btnPrint").addEventListener("click",()=>window.print());
+document.getElementById("btnExportPdf").addEventListener("click",()=>{
+  showToast("Откроется диалог печати — выберите «Сохранить как PDF»","info");
+  setTimeout(()=>window.print(),400);
+});
+document.getElementById("btnRestartIfAllowed").addEventListener("click",()=>{
+  const db=loadUsersDb();
+  const attempts=(db[state.userId] && db[state.userId].attempts)?db[state.userId].attempts:[];
+  if(attempts.length>=2){ showToast("Лимит попыток исчерпан","error"); return; }
+  generateAllVariants();
+  state.variantIndex=rndInt(0,TOTAL_VARIANTS-1);
+  state.questions=ALL_VARIANTS[state.variantIndex];
+  state.answers={}; state.currentQ=0; state.timeLeft=TIME_LIMIT_SECONDS; state.finished=false;
+  document.getElementById("variantBadge").textContent="Вариант №"+(state.variantIndex+1);
+  const attemptNotice=document.getElementById("attemptNoticeBox");
+  attemptNotice.className="notice warn";
+  attemptNotice.textContent="⚠ Внимание: это будет ваша 2-я (последняя) попытка из 2 возможных.";
+  showScreen("screen-instructions");
+});
+document.getElementById("btnResetFromResults").addEventListener("click",()=>{
+  openModal("Сброс теста","Сбросить сохранённые результаты для текущего пользователя? Это позволит начать заново, но действие необратимо.",()=>{
+    const db=loadUsersDb();
+    delete db[state.userId];
+    saveUsersDb(db);
+    showToast("Результаты сброшены","success");
+    document.getElementById("inpFio").value=state.fio;
+    document.getElementById("inpSpec").value=state.spec;
+    document.getElementById("loginNotices").innerHTML="";
+    showScreen("screen-login");
+  });
+});
+
+/* ------------------------- ЗАЩИТА ОТ СЛУЧАЙНОГО ЗАКРЫТИЯ --------------------------- */
+window.addEventListener("beforeunload",(e)=>{
+  const testScreen=document.getElementById("screen-test");
+  if(testScreen.classList.contains("active") && !state.finished){
+    e.preventDefault();
+    e.returnValue="";
+  }
+});
+
+/* ------------------------- ИНИЦИАЛИЗАЦИЯ --------------------------- */
+(function init(){
+  generateAllVariants(); // предварительная генерация при загрузке страницы
+})();
+</script>
+</body>
+</html>
